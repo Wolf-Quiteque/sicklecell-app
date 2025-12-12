@@ -44,7 +44,11 @@ const KidDashboardScreen = ({ navigation }) => {
   ];
 
   return (
-    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.contentContainer}
+      showsVerticalScrollIndicator={false}
+    >
       {/* Header */}
       <LinearGradient
         colors={[Colors.primary, Colors.primaryLight]}
@@ -133,7 +137,11 @@ const KidDashboardScreen = ({ navigation }) => {
 
       {/* Recent Achievements */}
       <Text style={styles.sectionTitle}>Recent Achievements</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.achievementsRow}
+      >
         {userData.recentAchievements.map((achievement) => (
           <Card key={achievement.id} style={styles.achievementCard}>
             <Badge icon={achievement.icon} color={achievement.color} />
@@ -144,7 +152,7 @@ const KidDashboardScreen = ({ navigation }) => {
 
       {/* Friends Online */}
       <Text style={styles.sectionTitle}>Friends Online</Text>
-      <Card>
+      <Card style={styles.friendsCard}>
         <View style={styles.friendsList}>
           {userData.recentFriends.map((friend) => (
             <View key={friend.id} style={styles.friendItem}>
@@ -165,6 +173,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.background,
+  },
+  contentContainer: {
+    paddingBottom: 40,
   },
   header: {
     paddingTop: 60,
@@ -288,10 +299,13 @@ const styles = StyleSheet.create({
   },
   healthStats: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
   },
   healthStat: {
+    width: '48%',
     alignItems: 'center',
+    marginBottom: 16,
   },
   progressText: {
     ...Typography.caption,
@@ -304,9 +318,12 @@ const styles = StyleSheet.create({
     marginTop: 8,
     opacity: 0.9,
   },
+  achievementsRow: {
+    paddingLeft: 20,
+    paddingRight: 10,
+  },
   achievementCard: {
-    marginLeft: 20,
-    marginRight: 10,
+    marginRight: 12,
     alignItems: 'center',
     padding: 16,
     minWidth: 120,
@@ -317,12 +334,19 @@ const styles = StyleSheet.create({
     marginTop: 8,
     textAlign: 'center',
   },
+  friendsCard: {
+    marginHorizontal: 20,
+    marginBottom: 24,
+  },
   friendsList: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
   },
   friendItem: {
+    width: '30%',
     alignItems: 'center',
+    marginBottom: 12,
   },
   friendAvatar: {
     width: 60,
