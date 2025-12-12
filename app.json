@@ -35,6 +35,12 @@
         "projectId": "c242936c-1aa6-40b8-aa86-9357efa4e767"
       }
     },
-    "owner": "pure-management"
+    "owner": "pure-management",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/c242936c-1aa6-40b8-aa86-9357efa4e767"
+    }
   }
 }

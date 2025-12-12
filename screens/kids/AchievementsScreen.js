@@ -142,7 +142,11 @@ const AchievementsScreen = () => {
   };
 
   return (
-    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.contentContainer}
+      showsVerticalScrollIndicator={false}
+    >
       {/* Stats Overview */}
       <LinearGradient
         colors={Gradients.primary}
@@ -171,10 +175,11 @@ const AchievementsScreen = () => {
       </LinearGradient>
 
       {/* Category Filter */}
-      <ScrollView 
-        horizontal 
+      <ScrollView
+        horizontal
         showsHorizontalScrollIndicator={false}
         style={styles.categoryContainer}
+        contentContainerStyle={styles.categoryContent}
       >
         {categories.map((category) => (
           <TouchableOpacity
@@ -187,7 +192,7 @@ const AchievementsScreen = () => {
           >
             <Ionicons
               name={category.icon}
-              size={20}
+              size={18}
               color={selectedCategory === category.id ? Colors.primary : Colors.textSecondary}
             />
             <Text style={[
@@ -196,6 +201,7 @@ const AchievementsScreen = () => {
             ]}>
               {category.label}
             </Text>
+            {selectedCategory === category.id && <View style={styles.activeDot} />}
           </TouchableOpacity>
         ))}
       </ScrollView>
@@ -218,7 +224,10 @@ const AchievementsScreen = () => {
                 <Text style={styles.achievementName}>{achievement.name}</Text>
                 <View style={[
                   styles.rarityBadge,
-                  { backgroundColor: getRarityColor(achievement.rarity) + '20' }
+                  {
+                    backgroundColor: getRarityColor(achievement.rarity) + '12',
+                    borderColor: getRarityColor(achievement.rarity) + '45',
+                  }
                 ]}>
                   <Text style={[styles.rarityText, { color: getRarityColor(achievement.rarity) }]}>
                     {getRarityLabel(achievement.rarity)}
@@ -227,11 +236,19 @@ const AchievementsScreen = () => {
               </View>
               <Text style={styles.achievementDescription}>{achievement.description}</Text>
               <View style={styles.achievementFooter}>
-                <View style={styles.pointsContainer}>
-                  <Ionicons name="star" size={16} color={Colors.secondary} />
-                  <Text style={styles.pointsText}>{achievement.points} points</Text>
+                <View style={styles.footerTopRow}>
+                  <View style={styles.pointsContainer}>
+                    <Ionicons name="star" size={16} color={Colors.secondary} />
+                    <Text style={styles.pointsText}>{achievement.points} points</Text>
+                  </View>
                 </View>
-                <Text style={styles.dateText}>{achievement.date}</Text>
+
+                <View style={styles.footerBottomRow}>
+                  <View style={styles.metaPill}>
+                    <Ionicons name="time-outline" size={14} color={Colors.textSecondary} />
+                    <Text style={styles.metaText}>{achievement.date}</Text>
+                  </View>
+                </View>
               </View>
             </View>
           </View>
@@ -256,7 +273,10 @@ const AchievementsScreen = () => {
                 <Text style={[styles.achievementName, styles.lockedText]}>{achievement.name}</Text>
                 <View style={[
                   styles.rarityBadge,
-                  { backgroundColor: getRarityColor(achievement.rarity) + '20' }
+                  {
+                    backgroundColor: getRarityColor(achievement.rarity) + '12',
+                    borderColor: getRarityColor(achievement.rarity) + '45',
+                  }
                 ]}>
                   <Text style={[styles.rarityText, { color: getRarityColor(achievement.rarity) }]}>
                     {getRarityLabel(achievement.rarity)}
@@ -279,13 +299,21 @@ const AchievementsScreen = () => {
               </View>
 
               <View style={styles.achievementFooter}>
-                <View style={styles.pointsContainer}>
-                  <Ionicons name="star" size={16} color={Colors.textSecondary} />
-                  <Text style={[styles.pointsText, styles.lockedText]}>
-                    {achievement.points} points
-                  </Text>
+                <View style={styles.footerTopRow}>
+                  <View style={styles.pointsContainer}>
+                    <Ionicons name="star" size={16} color={Colors.textSecondary} />
+                    <Text style={[styles.pointsText, styles.lockedText]}>
+                      {achievement.points} points
+                    </Text>
+                  </View>
                 </View>
-                <Text style={[styles.dateText, styles.lockedText]}>Locked</Text>
+
+                <View style={styles.footerBottomRow}>
+                  <View style={styles.metaPill}>
+                    <Ionicons name="time-outline" size={14} color={Colors.textSecondary} />
+                    <Text style={styles.metaText}>Locked</Text>
+                  </View>
+                </View>
               </View>
             </View>
           </View>
@@ -293,18 +321,15 @@ const AchievementsScreen = () => {
       ))}
 
       {/* Achievement Tips */}
-      <Card gradient style={styles.tipsCard}>
-        <LinearGradient
-          colors={[Colors.primary + '20', Colors.background]}
-          style={styles.tipsContent}
-        >
-          <Ionicons name="bulb" size={32} color={Colors.primary} />
+      <Card style={styles.tipsCard}>
+        <View style={styles.tipsContent}>
+          <Ionicons name="bulb" size={30} color={Colors.primary} />
           <Text style={styles.tipsTitle}>Quick Tip</Text>
           <Text style={styles.tipsText}>
             Keep your streak going! Log your health daily to unlock special badges.
             Every 7-day streak earns you bonus points!
           </Text>
-        </LinearGradient>
+        </View>
       </Card>
     </ScrollView>
   );
@@ -315,6 +340,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.background,
   },
+  contentContainer: { paddingBottom: 28 },
   statsHeader: {
     paddingTop: 60,
     paddingBottom: 30,
@@ -361,20 +387,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     marginTop: 20,
   },
+  categoryContent: {
+    paddingRight: 10,
+  },
   categoryButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
     backgroundColor: Colors.surface,
-    marginRight: 12,
-    borderRadius: 25,
+    marginRight: 10,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: Colors.border,
     ...Shadows.small,
   },
   categoryButtonActive: {
-    backgroundColor: Colors.primary + '10',
-    borderWidth: 2,
-    borderColor: Colors.primary,
+    backgroundColor: Colors.primary + '12',
+    borderColor: Colors.primary + '60',
   },
   categoryLabel: {
     ...Typography.body,
@@ -384,6 +414,13 @@ const styles = StyleSheet.create({
   },
   categoryLabelActive: {
     color: Colors.primary,
+  },
+  activeDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: Colors.primary,
+    marginLeft: 8,
   },
   sectionTitle: {
     ...Typography.h2,
@@ -447,9 +484,10 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
   },
   rarityBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    borderWidth: 1,
   },
   rarityText: {
     ...Typography.caption,
@@ -481,9 +519,17 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   achievementFooter: {
+    marginTop: 2,
+  },
+  footerTopRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  footerBottomRow: {
+    marginTop: 10,
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
   },
   pointsContainer: {
     flexDirection: 'row',
@@ -499,6 +545,20 @@ const styles = StyleSheet.create({
     ...Typography.caption,
     color: Colors.textSecondary,
   },
+  metaPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 999,
+    backgroundColor: Colors.border + '70',
+  },
+  metaText: {
+    ...Typography.caption,
+    color: Colors.textSecondary,
+    marginLeft: 6,
+    fontWeight: '600',
+  },
   tipsCard: {
     marginHorizontal: 20,
     marginTop: 16,
@@ -508,12 +568,15 @@ const styles = StyleSheet.create({
     padding: 20,
     borderRadius: 16,
     alignItems: 'center',
+    backgroundColor: Colors.primary + '10',
+    borderWidth: 1,
+    borderColor: Colors.primary + '25',
   },
   tipsTitle: {
     ...Typography.h3,
     color: Colors.primaryDark,
-    marginTop: 12,
-    marginBottom: 8,
+    marginTop: 10,
+    marginBottom: 6,
   },
   tipsText: {
     ...Typography.body,

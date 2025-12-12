@@ -6,24 +6,26 @@ import {
   ScrollView,
   TouchableOpacity,
   TextInput,
-  FlatList,
   Image,
+  Dimensions,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { Card } from '../../components';
 import { Colors, Typography, Shadows } from '../../constants/Theme';
 
+const { width } = Dimensions.get('window');
+
 const CommunityFeedScreen = ({ navigation }) => {
   const [activeFilter, setActiveFilter] = useState('all');
   const [newPost, setNewPost] = useState('');
 
   const filters = [
-    { id: 'all', label: 'All Posts' },
-    { id: 'kids', label: 'Kids Only' },
-    { id: 'parents', label: 'Parents Only' },
-    { id: 'support', label: 'Support' },
-    { id: 'achievements', label: 'Achievements' },
+    { id: 'all', label: 'All Posts', icon: 'apps' },
+    { id: 'kids', label: 'Kids', icon: 'happy' },
+    { id: 'parents', label: 'Parents', icon: 'people' },
+    { id: 'support', label: 'Support', icon: 'heart' },
+    { id: 'achievements', label: 'Wins', icon: 'trophy' },
   ];
 
   const posts = [
@@ -94,42 +96,51 @@ const CommunityFeedScreen = ({ navigation }) => {
     },
   ];
 
-  const trendingTopics = [
-    '#PainManagement',
-    '#SchoolTips',
-    '#SickleCellAwareness',
-    '#HealthyHabits',
-    '#CommunitySupport',
-  ];
-
   const quickActions = [
-    { icon: 'heart', label: 'Send Support', color: Colors.error },
-    { icon: 'trophy', label: 'Share Achievement', color: Colors.secondary },
-    { icon: 'help-circle', label: 'Ask Question', color: Colors.primary },
-    { icon: 'people', label: 'Find Friends', color: Colors.success },
+    { icon: 'heart', label: 'Send Support', color: '#FF6B9D', gradient: ['#FF6B9D', '#FFA8C5'] },
+    { icon: 'trophy', label: 'Share Win', color: '#FFB84D', gradient: ['#FFB84D', '#FFD88D'] },
+    { icon: 'help-circle', label: 'Ask Question', color: '#5B9FED', gradient: ['#5B9FED', '#8BBFFF'] },
+    { icon: 'people', label: 'Find Friends', color: '#6BCF7F', gradient: ['#6BCF7F', '#9EE0AB'] },
   ];
 
   const renderUserBadge = (role) => {
     switch(role) {
-      case 'kid': return { color: Colors.kidAccent, label: 'Kid' };
-      case 'parent': return { color: Colors.parentAccent, label: 'Parent' };
-      case 'expert': return { color: Colors.warning, label: 'Expert' };
-      default: return { color: Colors.textSecondary, label: 'Member' };
+      case 'kid': 
+        return { 
+          color: '#5B9FED', 
+          bgColor: '#E8F2FF',
+          label: 'Kid' 
+        };
+      case 'parent': 
+        return { 
+          color: '#9C6ADE', 
+          bgColor: '#F3EDFF',
+          label: 'Parent' 
+        };
+      case 'expert': 
+        return { 
+          color: '#FFB84D', 
+          bgColor: '#FFF4E6',
+          label: 'Expert' 
+        };
+      default: 
+        return { 
+          color: Colors.textSecondary, 
+          bgColor: Colors.border,
+          label: 'Member' 
+        };
     }
   };
 
   const handleLike = (postId) => {
-    // In real app, this would update the backend
     console.log('Liked post:', postId);
   };
 
   const handleComment = (postId) => {
-    // Navigate to comments screen
     navigation.navigate('Comments', { postId });
   };
 
   const handleShare = (postId) => {
-    // Handle share functionality
     console.log('Shared post:', postId);
   };
 
@@ -137,250 +148,270 @@ const CommunityFeedScreen = ({ navigation }) => {
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       {/* Header */}
       <LinearGradient
-        colors={[Colors.communityAccent, '#80CBC4']}
+        colors={['#5B9FED', '#4A8ADB']}
         style={styles.header}
       >
         <View style={styles.headerContent}>
-          <View>
+          <View style={styles.headerTextContainer}>
             <Text style={styles.headerTitle}>Community</Text>
-            <Text style={styles.headerSubtitle}>Let's fight together. Let's thrive together.</Text>
+            <Text style={styles.headerSubtitle}>Together we're stronger 💙</Text>
           </View>
           <TouchableOpacity style={styles.notificationButton}>
-            <Ionicons name="notifications" size={24} color={Colors.surface} />
-            <View style={styles.notificationBadge} />
+            <View style={styles.notificationIcon}>
+              <Ionicons name="notifications-outline" size={26} color={Colors.surface} />
+              <View style={styles.notificationBadge}>
+                <Text style={styles.notificationBadgeText}>3</Text>
+              </View>
+            </View>
           </TouchableOpacity>
         </View>
       </LinearGradient>
 
-      {/* Create Post */}
+      {/* Create Post Card */}
       <Card style={styles.createPostCard}>
         <View style={styles.createPostHeader}>
           <View style={styles.userAvatar}>
             <Text style={styles.avatarText}>👤</Text>
           </View>
-          <TextInput
-            style={styles.postInput}
-            placeholder="What's on your mind?"
-            placeholderTextColor={Colors.textSecondary}
-            value={newPost}
-            onChangeText={setNewPost}
-            multiline
-          />
+          <View style={styles.inputWrapper}>
+            <TextInput
+              style={styles.postInput}
+              placeholder="Share your thoughts with the community..."
+              placeholderTextColor="#9CA3AF"
+              value={newPost}
+              onChangeText={setNewPost}
+              multiline
+            />
+          </View>
         </View>
-        <View style={styles.postActions}>
-          <TouchableOpacity style={styles.postAction}>
-            <Ionicons name="image" size={20} color={Colors.success} />
-            <Text style={styles.postActionText}>Photo</Text>
+        
+        <View style={styles.postActionsRow}>
+          <TouchableOpacity style={styles.mediaActionButton}>
+            <View style={styles.mediaIconCircle}>
+              <Ionicons name="image-outline" size={20} color="#5B9FED" />
+            </View>
+            <Text style={styles.mediaActionText}>Photo</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.postAction}>
-            <Ionicons name="happy" size={20} color={Colors.secondary} />
-            <Text style={styles.postActionText}>Feeling</Text>
+          
+          <TouchableOpacity style={styles.mediaActionButton}>
+            <View style={styles.mediaIconCircle}>
+              <Ionicons name="happy-outline" size={20} color="#FFB84D" />
+            </View>
+            <Text style={styles.mediaActionText}>Feeling</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.postAction}>
-            <Ionicons name="medical" size={20} color={Colors.warning} />
-            <Text style={styles.postActionText}>Health Update</Text>
+          
+          <TouchableOpacity style={styles.mediaActionButton}>
+            <View style={styles.mediaIconCircle}>
+              <Ionicons name="fitness-outline" size={20} color="#6BCF7F" />
+            </View>
+            <Text style={styles.mediaActionText}>Health</Text>
           </TouchableOpacity>
-          <TouchableOpacity 
-            style={[styles.postButton, !newPost && styles.postButtonDisabled]}
-            disabled={!newPost}
+        </View>
+
+        <TouchableOpacity 
+          style={[styles.postSubmitButton, !newPost && styles.postSubmitButtonDisabled]}
+          disabled={!newPost}
+        >
+          <LinearGradient
+            colors={newPost ? ['#5B9FED', '#4A8ADB'] : ['#D1D5DB', '#D1D5DB']}
+            style={styles.postSubmitGradient}
           >
-            <Text style={styles.postButtonText}>Post</Text>
-          </TouchableOpacity>
-        </View>
+            <Text style={[styles.postSubmitText, !newPost && styles.postSubmitTextDisabled]}>
+              Share Post
+            </Text>
+          </LinearGradient>
+        </TouchableOpacity>
       </Card>
 
       {/* Quick Actions */}
-      <ScrollView 
-        horizontal 
-        showsHorizontalScrollIndicator={false}
-        style={styles.quickActionsContainer}
-      >
-        {quickActions.map((action, index) => (
-          <TouchableOpacity key={index} style={styles.quickActionButton}>
-            <LinearGradient
-              colors={[action.color + '40', Colors.background]}
-              style={styles.quickActionGradient}
-            >
-              <Ionicons name={action.icon} size={24} color={action.color} />
+      <View style={styles.quickActionsSection}>
+        <Text style={styles.sectionTitle}>Quick Actions</Text>
+        <View style={styles.quickActionsGrid}>
+          {quickActions.map((action, index) => (
+            <TouchableOpacity key={index} style={styles.quickActionCard}>
+              <LinearGradient
+                colors={action.gradient}
+                style={styles.quickActionGradient}
+              >
+                <View style={styles.quickActionIconContainer}>
+                  <Ionicons name={action.icon} size={28} color="#FFFFFF" />
+                </View>
+              </LinearGradient>
               <Text style={styles.quickActionLabel}>{action.label}</Text>
-            </LinearGradient>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </View>
 
       {/* Filters */}
-      <ScrollView 
-        horizontal 
-        showsHorizontalScrollIndicator={false}
-        style={styles.filtersContainer}
-      >
-        {filters.map((filter) => (
-          <TouchableOpacity
-            key={filter.id}
-            style={[
-              styles.filterButton,
-              activeFilter === filter.id && styles.filterButtonActive,
-            ]}
-            onPress={() => setActiveFilter(filter.id)}
-          >
-            <Text style={[
-              styles.filterText,
-              activeFilter === filter.id && styles.filterTextActive,
-            ]}>
-              {filter.label}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
-
-      {/* Trending Topics */}
-      <Text style={styles.sectionTitle}>Trending Topics</Text>
-      <ScrollView 
-        horizontal 
-        showsHorizontalScrollIndicator={false}
-        style={styles.topicsContainer}
-      >
-        {trendingTopics.map((topic, index) => (
-          <TouchableOpacity key={index} style={styles.topicButton}>
-            <LinearGradient
-              colors={[Colors.primary + '20', Colors.primary + '05']}
-              style={styles.topicGradient}
+      <View style={styles.filtersSection}>
+        <ScrollView 
+          horizontal 
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filtersContainer}
+        >
+          {filters.map((filter) => (
+            <TouchableOpacity
+              key={filter.id}
+              style={[
+                styles.filterChip,
+                activeFilter === filter.id && styles.filterChipActive,
+              ]}
+              onPress={() => setActiveFilter(filter.id)}
             >
-              <Text style={styles.topicText}>{topic}</Text>
-            </LinearGradient>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
+              <Ionicons 
+                name={filter.icon} 
+                size={18} 
+                color={activeFilter === filter.id ? '#FFFFFF' : '#5B9FED'} 
+              />
+              <Text style={[
+                styles.filterText,
+                activeFilter === filter.id && styles.filterTextActive,
+              ]}>
+                {filter.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </View>
 
       {/* Posts Feed */}
-      <Text style={styles.sectionTitle}>Recent Posts</Text>
-      {posts.map((post) => {
-        const badge = renderUserBadge(post.user.role);
-        
-        return (
-          <Card key={post.id} style={styles.postCard}>
-            {/* Post Header */}
-            <View style={styles.postHeader}>
-              <View style={styles.postUser}>
-                <View style={styles.postAvatar}>
-                  <Text style={styles.postAvatarText}>{post.user.avatar}</Text>
-                </View>
-                <View style={styles.postUserInfo}>
-                  <View style={styles.postUserName}>
-                    <Text style={styles.postUserNameText}>{post.user.name}</Text>
-                    {post.user.verified && (
-                      <Ionicons name="checkmark-circle" size={16} color={Colors.primary} />
-                    )}
+      <View style={styles.postsSection}>
+        <Text style={styles.sectionTitle}>Recent Posts</Text>
+        {posts.map((post) => {
+          const badge = renderUserBadge(post.user.role);
+          
+          return (
+            <Card key={post.id} style={styles.postCard}>
+              {/* Post Header */}
+              <View style={styles.postHeader}>
+                <View style={styles.postUserSection}>
+                  <View style={styles.postAvatarContainer}>
+                    <Text style={styles.postAvatarEmoji}>{post.user.avatar}</Text>
                   </View>
-                  <View style={styles.postMeta}>
-                    <View style={[styles.userBadge, { backgroundColor: badge.color + '20' }]}>
-                      <Text style={[styles.userBadgeText, { color: badge.color }]}>
-                        {badge.label}
-                      </Text>
+                  <View style={styles.postUserInfo}>
+                    <View style={styles.postUserNameRow}>
+                      <Text style={styles.postUserName}>{post.user.name}</Text>
+                      {post.user.verified && (
+                        <Ionicons name="checkmark-circle" size={16} color="#5B9FED" />
+                      )}
+                      <View style={[styles.roleBadge, { backgroundColor: badge.bgColor }]}>
+                        <Text style={[styles.roleBadgeText, { color: badge.color }]}>
+                          {badge.label}
+                        </Text>
+                      </View>
                     </View>
-                    <Text style={styles.postTime}>{post.timestamp}</Text>
+                    <Text style={styles.postTimestamp}>{post.timestamp}</Text>
                   </View>
                 </View>
+                <TouchableOpacity style={styles.postMenuButton}>
+                  <Ionicons name="ellipsis-horizontal" size={20} color="#A0A0A0" />
+                </TouchableOpacity>
               </View>
-              <TouchableOpacity>
-                <Ionicons name="ellipsis-horizontal" size={20} color={Colors.textSecondary} />
-              </TouchableOpacity>
-            </View>
 
-            {/* Post Content */}
-            <Text style={styles.postContent}>{post.content}</Text>
+              {/* Post Content */}
+              <Text style={styles.postContentText}>{post.content}</Text>
 
-            {/* Post Image */}
-            {post.image && (
-              <View style={styles.postImageContainer}>
-                <Image
-                  source={{ uri: post.image }}
-                  style={styles.postImage}
-                  resizeMode="cover"
-                />
-              </View>
-            )}
+              {/* Post Image */}
+              {post.image && (
+                <View style={styles.postImageWrapper}>
+                  <Image
+                    source={{ uri: post.image }}
+                    style={styles.postImage}
+                    resizeMode="cover"
+                  />
+                </View>
+              )}
 
-            {/* Post Stats */}
-            <View style={styles.postStats}>
-              <View style={styles.postStat}>
-                <Ionicons name="heart" size={16} color={Colors.error} />
-                <Text style={styles.postStatText}>{post.likes}</Text>
-              </View>
-              <View style={styles.postStat}>
-                <Ionicons name="chatbubble" size={16} color={Colors.primary} />
-                <Text style={styles.postStatText}>{post.comments}</Text>
-              </View>
-              <View style={styles.postStat}>
-                <Ionicons name="share-social" size={16} color={Colors.success} />
-                <Text style={styles.postStatText}>{post.shares}</Text>
-              </View>
-            </View>
-
-            {/* Post Actions */}
-            <View style={styles.postActionButtons}>
-              <TouchableOpacity 
-                style={styles.postActionButton}
-                onPress={() => handleLike(post.id)}
-              >
-                <Ionicons 
-                  name={post.liked ? 'heart' : 'heart-outline'} 
-                  size={20} 
-                  color={post.liked ? Colors.error : Colors.textSecondary} 
-                />
-                <Text style={[
-                  styles.postActionText,
-                  post.liked && { color: Colors.error }
-                ]}>
-                  Like
+              {/* Engagement Stats */}
+              <View style={styles.engagementBar}>
+                <View style={styles.engagementLeft}>
+                  <View style={styles.reactionBubble}>
+                    <Ionicons name="heart" size={14} color="#FFFFFF" />
+                  </View>
+                  <Text style={styles.engagementText}>{post.likes} likes</Text>
+                </View>
+                <Text style={styles.engagementText}>
+                  {post.comments} comments · {post.shares} shares
                 </Text>
-              </TouchableOpacity>
+              </View>
 
-              <TouchableOpacity 
-                style={styles.postActionButton}
-                onPress={() => handleComment(post.id)}
-              >
-                <Ionicons name="chatbubble-outline" size={20} color={Colors.textSecondary} />
-                <Text style={styles.postActionText}>Comment</Text>
-              </TouchableOpacity>
+              {/* Action Buttons */}
+              <View style={styles.actionButtonsRow}>
+                <TouchableOpacity 
+                  style={styles.actionButton}
+                  onPress={() => handleLike(post.id)}
+                >
+                  <Ionicons 
+                    name={post.liked ? 'heart' : 'heart-outline'} 
+                    size={22} 
+                    color={post.liked ? '#FF6B9D' : '#6B7280'} 
+                  />
+                  <Text style={[
+                    styles.actionButtonText,
+                    post.liked && styles.actionButtonTextActive
+                  ]}>
+                    Like
+                  </Text>
+                </TouchableOpacity>
 
-              <TouchableOpacity 
-                style={styles.postActionButton}
-                onPress={() => handleShare(post.id)}
-              >
-                <Ionicons name="share-outline" size={20} color={Colors.textSecondary} />
-                <Text style={styles.postActionText}>Share</Text>
-              </TouchableOpacity>
-            </View>
-          </Card>
-        );
-      })}
+                <TouchableOpacity 
+                  style={styles.actionButton}
+                  onPress={() => handleComment(post.id)}
+                >
+                  <Ionicons name="chatbubble-outline" size={22} color="#6B7280" />
+                  <Text style={styles.actionButtonText}>Comment</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity 
+                  style={styles.actionButton}
+                  onPress={() => handleShare(post.id)}
+                >
+                  <Ionicons name="share-social-outline" size={22} color="#6B7280" />
+                  <Text style={styles.actionButtonText}>Share</Text>
+                </TouchableOpacity>
+              </View>
+            </Card>
+          );
+        })}
+      </View>
 
       {/* Community Guidelines */}
       <Card style={styles.guidelinesCard}>
         <View style={styles.guidelinesHeader}>
-          <Ionicons name="shield-checkmark" size={24} color={Colors.primary} />
+          <View style={styles.guidelinesIconCircle}>
+            <Ionicons name="shield-checkmark" size={24} color="#5B9FED" />
+          </View>
           <Text style={styles.guidelinesTitle}>Community Guidelines</Text>
         </View>
-        <Text style={styles.guidelinesText}>
-          • Be kind and supportive{'\n'}
-          • Respect everyone's privacy{'\n'}
-          • No medical advice without credentials{'\n'}
-          • Keep conversations age-appropriate
-        </Text>
+        <View style={styles.guidelinesContent}>
+          <GuidelineItem icon="checkmark-circle" text="Be kind and supportive to everyone" />
+          <GuidelineItem icon="checkmark-circle" text="Respect everyone's privacy" />
+          <GuidelineItem icon="checkmark-circle" text="Share experiences, not medical advice" />
+          <GuidelineItem icon="checkmark-circle" text="Keep it family-friendly" />
+        </View>
       </Card>
+
+      <View style={styles.bottomSpacer} />
     </ScrollView>
   );
 };
 
+const GuidelineItem = ({ icon, text }) => (
+  <View style={styles.guidelineItem}>
+    <Ionicons name={icon} size={18} color="#6BCF7F" />
+    <Text style={styles.guidelineText}>{text}</Text>
+  </View>
+);
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: '#F5F7FA',
   },
   header: {
     paddingTop: 60,
-    paddingBottom: 30,
+    paddingBottom: 40,
     paddingHorizontal: 20,
     borderBottomLeftRadius: 30,
     borderBottomRightRadius: 30,
@@ -390,34 +421,49 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
+  headerTextContainer: {
+    flex: 1,
+  },
   headerTitle: {
-    ...Typography.h1,
-    color: Colors.surface,
     fontSize: 32,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    marginBottom: 4,
   },
   headerSubtitle: {
-    ...Typography.body,
-    color: Colors.surface,
-    opacity: 0.9,
-    marginTop: 4,
+    fontSize: 16,
+    color: '#FFFFFF',
+    opacity: 0.95,
   },
   notificationButton: {
+    marginLeft: 16,
+  },
+  notificationIcon: {
     position: 'relative',
   },
   notificationBadge: {
     position: 'absolute',
-    top: -4,
-    right: -4,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: Colors.error,
+    top: -6,
+    right: -6,
+    backgroundColor: '#FF6B9D',
+    borderRadius: 10,
+    minWidth: 20,
+    height: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: '#5B9FED',
+  },
+  notificationBadgeText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#FFFFFF',
   },
   createPostCard: {
     marginHorizontal: 20,
     marginTop: -20,
-    marginBottom: 20,
-    ...Shadows.medium,
+    marginBottom: 24,
+    padding: 16,
   },
   createPostHeader: {
     flexDirection: 'row',
@@ -428,7 +474,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: Colors.border,
+    backgroundColor: '#E8F2FF',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -436,243 +482,307 @@ const styles = StyleSheet.create({
   avatarText: {
     fontSize: 24,
   },
-  postInput: {
+  inputWrapper: {
     flex: 1,
-    ...Typography.body,
-    color: Colors.text,
+    backgroundColor: '#F9FAFB',
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  postInput: {
+    fontSize: 15,
+    color: '#1F2937',
     minHeight: 60,
     textAlignVertical: 'top',
   },
-  postActions: {
+  postActionsRow: {
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
+    marginBottom: 16,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#E5E7EB',
   },
-  postAction: {
-    flexDirection: 'row',
+  mediaActionButton: {
+    flex: 1,
+    flexDirection: 'column',
     alignItems: 'center',
+    justifyContent: 'center',
     paddingVertical: 8,
-    paddingHorizontal: 12,
-    backgroundColor: Colors.border,
-    borderRadius: 20,
   },
-  postActionText: {
-    ...Typography.caption,
-    color: Colors.text,
-    marginLeft: 6,
+  mediaIconCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#F0F9FF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 6,
+    borderWidth: 1.5,
+    borderColor: '#E0F2FE',
+  },
+  mediaActionText: {
+    fontSize: 12,
     fontWeight: '600',
+    color: '#4B5563',
   },
-  postButton: {
-    paddingHorizontal: 24,
-    paddingVertical: 10,
-    backgroundColor: Colors.primary,
-    borderRadius: 20,
-  },
-  postButtonDisabled: {
-    backgroundColor: Colors.border,
-  },
-  postButtonText: {
-    ...Typography.body,
-    color: Colors.surface,
-    fontWeight: '600',
-  },
-  quickActionsContainer: {
-    paddingHorizontal: 20,
-    marginBottom: 20,
-  },
-  quickActionButton: {
-    width: 120,
-    height: 100,
-    marginRight: 12,
-    borderRadius: 16,
+  postSubmitButton: {
+    borderRadius: 12,
     overflow: 'hidden',
-    ...Shadows.small,
+  },
+  postSubmitButtonDisabled: {
+    opacity: 1,
+  },
+  postSubmitGradient: {
+    paddingVertical: 14,
+    alignItems: 'center',
+  },
+  postSubmitText: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  postSubmitTextDisabled: {
+    color: '#9CA3AF',
+  },
+  quickActionsSection: {
+    marginBottom: 24,
+    paddingHorizontal: 20,
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#1F2937',
+    marginBottom: 16,
+  },
+  quickActionsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  quickActionCard: {
+    width: (width - 56) / 2,
+    alignItems: 'center',
   },
   quickActionGradient: {
-    flex: 1,
+    width: '100%',
+    aspectRatio: 1.5,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
+  },
+  quickActionIconContainer: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: 'rgba(255, 255, 255, 0.3)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   quickActionLabel: {
-    ...Typography.caption,
-    color: Colors.text,
+    fontSize: 14,
     fontWeight: '600',
-    marginTop: 8,
+    color: '#4B5563',
+    textAlign: 'center',
+  },
+  filtersSection: {
+    marginBottom: 24,
   },
   filtersContainer: {
     paddingHorizontal: 20,
-    marginBottom: 20,
+    gap: 10,
   },
-  filterButton: {
-    paddingHorizontal: 20,
+  filterChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
     paddingVertical: 10,
-    backgroundColor: Colors.surface,
-    marginRight: 10,
+    backgroundColor: '#FFFFFF',
     borderRadius: 20,
-    ...Shadows.small,
+    borderWidth: 1.5,
+    borderColor: '#E8F2FF',
+    gap: 6,
   },
-  filterButtonActive: {
-    backgroundColor: Colors.primary + '10',
-    borderWidth: 2,
-    borderColor: Colors.primary,
+  filterChipActive: {
+    backgroundColor: '#5B9FED',
+    borderColor: '#5B9FED',
   },
   filterText: {
-    ...Typography.body,
-    color: Colors.textSecondary,
+    fontSize: 14,
     fontWeight: '600',
+    color: '#5B9FED',
   },
   filterTextActive: {
-    color: Colors.primary,
+    color: '#FFFFFF',
   },
-  sectionTitle: {
-    ...Typography.h2,
-    color: Colors.primaryDark,
-    marginHorizontal: 20,
-    marginBottom: 16,
-  },
-  topicsContainer: {
+  postsSection: {
     paddingHorizontal: 20,
-    marginBottom: 20,
-  },
-  topicButton: {
-    marginRight: 12,
-    borderRadius: 20,
-    overflow: 'hidden',
-  },
-  topicGradient: {
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-  },
-  topicText: {
-    ...Typography.body,
-    color: Colors.primary,
-    fontWeight: '600',
   },
   postCard: {
-    marginHorizontal: 20,
     marginBottom: 16,
+    padding: 16,
   },
   postHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    marginBottom: 16,
+    marginBottom: 12,
   },
-  postUser: {
+  postUserSection: {
     flexDirection: 'row',
-    alignItems: 'center',
+    flex: 1,
   },
-  postAvatar: {
+  postAvatarContainer: {
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: Colors.border,
+    backgroundColor: '#E8F2FF',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
   },
-  postAvatarText: {
+  postAvatarEmoji: {
     fontSize: 24,
   },
   postUserInfo: {
     flex: 1,
   },
-  postUserName: {
+  postUserNameRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 6,
     marginBottom: 4,
+    flexWrap: 'wrap',
   },
-  postUserNameText: {
-    ...Typography.body,
-    color: Colors.text,
-    fontWeight: '600',
-    marginRight: 6,
+  postUserName: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#1F2937',
   },
-  postMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  roleBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
   },
-  userBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-    marginRight: 10,
+  roleBadgeText: {
+    fontSize: 11,
+    fontWeight: '700',
   },
-  userBadgeText: {
-    ...Typography.caption,
-    fontWeight: '600',
+  postTimestamp: {
+    fontSize: 13,
+    color: '#9CA3AF',
   },
-  postTime: {
-    ...Typography.caption,
-    color: Colors.textSecondary,
+  postMenuButton: {
+    padding: 4,
   },
-  postContent: {
-    ...Typography.body,
-    color: Colors.text,
-    marginBottom: 16,
+  postContentText: {
+    fontSize: 15,
     lineHeight: 22,
+    color: '#374151',
+    marginBottom: 12,
   },
-  postImageContainer: {
+  postImageWrapper: {
     borderRadius: 12,
     overflow: 'hidden',
-    marginBottom: 16,
+    marginBottom: 12,
   },
   postImage: {
     width: '100%',
-    height: 200,
+    height: 220,
   },
-  postStats: {
+  engagementBar: {
     flexDirection: 'row',
-    paddingBottom: 16,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-    marginBottom: 16,
+    borderBottomColor: '#E5E7EB',
+    marginBottom: 8,
   },
-  postStat: {
+  engagementLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginRight: 24,
+    gap: 6,
   },
-  postStatText: {
-    ...Typography.caption,
-    color: Colors.textSecondary,
-    marginLeft: 6,
+  reactionBubble: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: '#FF6B9D',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  postActionButtons: {
+  engagementText: {
+    fontSize: 13,
+    color: '#6B7280',
+  },
+  actionButtonsRow: {
     flexDirection: 'row',
     justifyContent: 'space-around',
+    paddingTop: 4,
   },
-  postActionButton: {
+  actionButton: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: 20,
+    gap: 6,
   },
-  postActionText: {
-    ...Typography.body,
-    color: Colors.textSecondary,
-    marginLeft: 8,
+  actionButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#6B7280',
+  },
+  actionButtonTextActive: {
+    color: '#FF6B9D',
   },
   guidelinesCard: {
     marginHorizontal: 20,
-    marginTop: 16,
-    marginBottom: 30,
+    marginTop: 8,
+    padding: 20,
+    backgroundColor: '#F0F9FF',
+    borderWidth: 1,
+    borderColor: '#BFDBFE',
   },
   guidelinesHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 16,
   },
-  guidelinesTitle: {
-    ...Typography.h3,
-    color: Colors.text,
-    marginLeft: 12,
+  guidelinesIconCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
   },
-  guidelinesText: {
-    ...Typography.body,
-    color: Colors.text,
-    lineHeight: 24,
+  guidelinesTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#1F2937',
+  },
+  guidelinesContent: {
+    gap: 12,
+  },
+  guidelineItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  guidelineText: {
+    flex: 1,
+    fontSize: 14,
+    color: '#4B5563',
+    lineHeight: 20,
+  },
+  bottomSpacer: {
+    height: 30,
   },
 });
 

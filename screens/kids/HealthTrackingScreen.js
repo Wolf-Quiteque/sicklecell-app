@@ -62,32 +62,39 @@ const HealthTrackingScreen = () => {
 
   const chartData = {
     labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-    datasets: [{
-      data: metrics[selectedMetric].data,
-      color: (opacity = 1) => metrics[selectedMetric].color,
-      strokeWidth: 2,
-    }],
+    datasets: [
+      {
+        data: metrics[selectedMetric].data,
+        color: () => metrics[selectedMetric].color,
+        strokeWidth: 3,
+      },
+    ],
   };
 
   const chartConfig = {
-    backgroundColor: Colors.surface,
-    backgroundGradientFrom: Colors.surface,
-    backgroundGradientTo: Colors.surface,
+    backgroundColor: '#f8f9fa',
+    backgroundGradientFrom: '#f8f9fa',
+    backgroundGradientTo: '#f8f9fa',
     decimalPlaces: 0,
-    color: (opacity = 1) => `rgba(33, 150, 243, ${opacity})`,
-    labelColor: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
-    style: {
-      borderRadius: 16,
+    color: (opacity = 1) => `rgba(0,0,0,${opacity})`,
+    labelColor: (opacity = 1) => `rgba(0,0,0,${opacity})`,
+    propsForBackgroundLines: {
+      stroke: Colors.border,
+      strokeDasharray: '6',
     },
     propsForDots: {
-      r: '6',
+      r: '5',
       strokeWidth: '2',
-      stroke: Colors.primary,
+      stroke: metrics[selectedMetric].color,
     },
   };
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.contentContainer}
+      showsVerticalScrollIndicator={false}
+    >
       {/* Metric Selector */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.metricSelector}>
         {Object.entries(metrics).map(([key, metric]) => (
@@ -118,19 +125,21 @@ const HealthTrackingScreen = () => {
       </ScrollView>
 
       {/* Current Metric Card */}
-      <Card gradient style={styles.metricCard}>
-        <LinearGradient
-          colors={[metrics[selectedMetric].color + '40', Colors.background]}
-          style={styles.metricGradient}
-        >
+      <Card style={styles.metricCard}>
+        <View style={styles.metricInner}>
           <View style={styles.metricHeader}>
-            <View>
+            <View style={styles.metricTitleWrap}>
               <Text style={styles.metricTitle}>{metrics[selectedMetric].label}</Text>
-              <Text style={styles.metricGoal}>{metrics[selectedMetric].goal}</Text>
+              <View style={[styles.goalPill, { backgroundColor: metrics[selectedMetric].color + '14' }]}>
+                <Ionicons name="flag" size={14} color={metrics[selectedMetric].color} />
+                <Text style={[styles.goalText, { color: metrics[selectedMetric].color }]}>
+                  {metrics[selectedMetric].goal}
+                </Text>
+              </View>
             </View>
             <View style={styles.currentValue}>
-              <Text style={styles.valueText}>
-                {selectedMetric === 'pain' ? 
+              <Text style={[styles.valueText, { color: metrics[selectedMetric].color }]}>
+                {selectedMetric === 'pain' ?
                   `${metrics[selectedMetric].data[6]}/10` :
                   `${metrics[selectedMetric].data[6]}%`
                 }
@@ -142,21 +151,27 @@ const HealthTrackingScreen = () => {
           {/* Chart */}
           <LineChart
             data={chartData}
-            width={width - 80}
+            width={width - 40}
             height={220}
             chartConfig={chartConfig}
             bezier
+            withInnerLines
+            withOuterLines={false}
+            withVerticalLines={false}
             style={styles.chart}
+            yAxisSuffix={selectedMetric === 'pain' ? '' : '%'}
+            fromZero={selectedMetric === 'pain'}
+            segments={selectedMetric === 'pain' ? 5 : 4}
           />
 
           <TouchableOpacity
-            style={styles.logButton}
+            style={[styles.logButton, { backgroundColor: metrics[selectedMetric].color }]}
             onPress={() => setShowLogModal(true)}
           >
             <Ionicons name="add-circle" size={24} color={Colors.surface} />
             <Text style={styles.logButtonText}>Log {metrics[selectedMetric].label}</Text>
           </TouchableOpacity>
-        </LinearGradient>
+        </View>
       </Card>
 
       {/* Recent Logs */}
@@ -264,6 +279,9 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.background,
   },
+  contentContainer: {
+    paddingBottom: 28,
+  },
   metricSelector: {
     paddingHorizontal: 20,
     marginTop: 20,
@@ -291,9 +309,32 @@ const styles = StyleSheet.create({
     margin: 20,
     marginTop: 16,
   },
-  metricGradient: {
+  metricInner: {
     padding: 20,
     borderRadius: 16,
+  },
+  metricTitleWrap: {
+    flex: 1,
+    paddingRight: 12,
+  },
+  goalPill: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 999,
+    marginTop: 10,
+  },
+  goalText: {
+    ...Typography.caption,
+    marginLeft: 6,
+    fontWeight: '700',
+  },
+  valueText: {
+    ...Typography.h1,
+    fontSize: 34,
+    letterSpacing: -0.5,
   },
   metricHeader: {
     flexDirection: 'row',
@@ -313,16 +354,12 @@ const styles = StyleSheet.create({
   currentValue: {
     alignItems: 'center',
   },
-  valueText: {
-    ...Typography.h1,
-    color: Colors.primaryDark,
-  },
   valueLabel: {
     ...Typography.caption,
     color: Colors.textSecondary,
   },
   chart: {
-    marginVertical: 8,
+    marginTop: 10,
     borderRadius: 16,
   },
   logButton: {
